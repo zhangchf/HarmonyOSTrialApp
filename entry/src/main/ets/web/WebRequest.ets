@@ -1,28 +1,24 @@
 import http from '@ohos.net.http';
-import { User } from '../model/User';
 
-export async function requestWebData(url: string) {
-
-  let httpRequest = http.createHttp()
-
-  httpRequest.on("headerReceive", (header) => {
-    console.info('header: ' + JSON.stringify(header))
-  })
-
-  if (Math.random() > 0.5) {
-    throw new Error("Something went wrong!")
-  }
-
+export async function requestWebData(url: string): Promise<string | Object | ArrayBuffer> {
+  const httpRequest: http.HttpRequest = http.createHttp()
   try {
-    let request = httpRequest.request(
+    httpRequest.on("headerReceive", (header: Object) => {
+      console.info('header: ' + JSON.stringify(header))
+    })
+
+    if (Math.random() > 0.5) {
+      throw new Error("Something went wrong!")
+    }
+
+    const response: http.HttpResponse = await httpRequest.request(
       url,
       {
         method: http.RequestMethod.GET
       }
     )
-    let response = await request
     return response.result
-  } catch (error) {
-    throw error as Error
+  } finally {
+    httpRequest.destroy()
   }
 }
